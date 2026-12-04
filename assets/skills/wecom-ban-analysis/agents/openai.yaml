@@ -1,0 +1,6 @@
+interface:
+  display_name: "企微封禁与业务风险分析"
+  short_description: "核查内容、操作、消息互动和身份历史，给出归因结论、关键数据及处理建议"
+  default_prompt: "使用 $wecom-ban-analysis 检查本次企微封禁，说明能确认什么原因、哪些数据支持、如何处置或补证。"
+policy:
+  allow_implicit_invocation: true

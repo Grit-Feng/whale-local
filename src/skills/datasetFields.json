@@ -1,0 +1,21 @@
+{
+  "common": {
+    "stat_date": "统计日",
+    "corp_name": "主体",
+    "forbidden_type": "封禁类型",
+    "is_new": "是否新建",
+    "is_deleted": "是否已删号",
+    "is_forever_forbidden": "是否永久封禁",
+    "is_yunque": "是否云雀"
+  },
+  "detail": {
+    "live_camp_date_name": "营期",
+    "live_class_name": "班级",
+    "learn_start_date": "开课日",
+    "account_role": "账号角色",
+    "forbidden_reason": "封禁原因",
+    "camp_prefix": "营期前缀"
+  },
+  "filterOnly": {"qw_account": "企微账号"},
+  "detailAliases": {"camp_name":"live_camp_date_name","camp_names":"live_camp_date_name","class_name":"live_class_name","class_names":"live_class_name"}
+}

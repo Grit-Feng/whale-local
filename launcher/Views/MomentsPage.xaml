@@ -1,0 +1,134 @@
+<UserControl x:Class="WhaleLauncher.Views.MomentsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <!-- 和其它设置页一样：整页一个滚动条，窗口变小时内容不被裁掉 -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                  FocusVisualStyle="{x:Null}">
+        <Grid Margin="24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+        <!-- 页头与其它页面保持一致：H1 在左，说明在右 -->
+        <DockPanel Grid.Row="0" LastChildFill="False">
+            <StackPanel DockPanel.Dock="Left" Margin="0,0,20,0" MaxWidth="380">
+                <TextBlock Text="朋友圈" Style="{StaticResource H1}" />
+
+            </StackPanel>
+            <TextBlock DockPanel.Dock="Right" Text="本地缓存" Style="{StaticResource Small}"
+                       VerticalAlignment="Center" />
+        </DockPanel>
+
+
+        <!-- 上半：左侧读取，右侧互动；和表情包/提醒页一样用两张卡片分栏 -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource Card}" Padding="18,16" Margin="0,0,6,0">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="读取本地缓存" Style="{StaticResource H2}" />
+
+                        </StackPanel>
+                        <CheckBox x:Name="ChkOwn" Grid.Column="1" Content="只看自己"
+                                  VerticalAlignment="Center" Margin="12,0,0,0" />
+                    </Grid>
+
+                    <TextBlock Text="正文关键词（可留空）" Style="{StaticResource Label}" Margin="0,16,0,6" />
+                    <TextBox x:Name="TxtKeyword" Height="36" VerticalContentAlignment="Center" />
+
+                    <TextBlock Text="发布者内部 ID（可留空，不是昵称）" Style="{StaticResource Label}" Margin="0,12,0,6" />
+                    <TextBox x:Name="TxtUsername" Height="36" VerticalContentAlignment="Center" />
+
+                    <Button x:Name="BtnRead" Content="读取最近 20 条" Style="{StaticResource Primary}"
+                            HorizontalAlignment="Left" Margin="0,16,0,0" />
+
+                    <Border Height="1" Background="{DynamicResource Line}" Margin="0,14,0,12" />
+                    <CheckBox x:Name="ChkAutoLike" Content="自动点赞（模型判断）"
+                              VerticalAlignment="Center" Click="OnAutoLikeChanged" />
+
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <TextBlock Text="自动读取" Style="{StaticResource Small}" VerticalAlignment="Center" />
+                        <ComboBox x:Name="CmbAutoRead" Width="132" Height="36" FontSize="12"
+                                  Margin="8,0,0,0" SelectionChanged="OnAutoReadChanged">
+                            <ComboBoxItem Content="关闭" Tag="0" />
+                            <ComboBoxItem Content="每 4 小时" Tag="4" />
+                            <ComboBoxItem Content="每 6 小时" Tag="6" />
+                            <ComboBoxItem Content="每 12 小时" Tag="12" />
+                        </ComboBox>
+                    </StackPanel>
+                    <TextBlock x:Name="AutoStatus" Style="{StaticResource Small}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource Card}" Padding="18,16" Margin="6,0,0,0">
+                <StackPanel>
+                    <TextBlock Text="手动互动" Style="{StaticResource H2}" />
+
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="发布者准确昵称" Style="{StaticResource Label}" Margin="0,0,0,6" />
+                            <TextBox x:Name="TxtPublisher" Height="36" VerticalContentAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="动作" Style="{StaticResource Label}" Margin="0,0,0,6" />
+                            <ComboBox x:Name="ActionBox" Height="36" FontSize="12" VerticalContentAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="评论内容 / 发布文案草稿" Style="{StaticResource Label}" Margin="0,12,0,6" />
+                    <TextBox x:Name="TxtComment" Height="36" VerticalContentAlignment="Center" />
+
+                    <TextBlock Text="被回复者昵称（仅回复评论）" Style="{StaticResource Label}" Margin="0,12,0,6" />
+                    <TextBox x:Name="TxtReplyTo" Height="36" VerticalContentAlignment="Center" />
+
+                    <WrapPanel Margin="0,16,0,0">
+                        <Button x:Name="BtnInteract" Content="执行所选互动" Style="{StaticResource Ghost}" />
+                        <Button x:Name="BtnDraft" Content="复制文案" Style="{StaticResource Ghost}" Margin="8,0,0,0" />
+                    </WrapPanel>
+
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- 下半：读取结果 -->
+        <Border Grid.Row="3" Style="{StaticResource Card}" Margin="0,12,0,0" Height="280">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0" Margin="16,12,16,0" LastChildFill="False">
+                    <TextBlock DockPanel.Dock="Left" Text="读取结果" Style="{StaticResource Label}" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock x:Name="StatusText" Grid.Row="1" Text="尚未读取。" Style="{StaticResource Small}"
+                           Margin="16,4,16,6" TextWrapping="Wrap" />
+
+                <TextBox x:Name="TxtOutput" Grid.Row="2" Margin="16,0,16,14" IsReadOnly="True"
+                         TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                         Background="Transparent" BorderThickness="0" Padding="0"
+                         Foreground="{DynamicResource Text2}" FontSize="12.5" FocusVisualStyle="{x:Null}" />
+            </Grid>
+        </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,10 @@
+'use strict';
+const {json,readBody}=require('../util');const {isLoopbackRequest}=require('../security');
+module.exports=function register(router){const handle=fn=>async(runtime,req,res,info)=>{if(!isLoopbackRequest(req))return json(res,403,{ok:false,code:'local_only',error:'特别关注仅允许本机管理'});try{return json(res,200,{ok:true,...await fn(runtime.relations,req,info)});}catch(e){return json(res,e.statusCode||500,{ok:false,code:e.code||'relations_failed',error:e.code?e.message:'特别关注操作失败'});}};
+ router.get('/api/relations',handle(async(s,q,i)=>({items:s.list({accountId:i.url.searchParams.get('accountId')||'',q:i.url.searchParams.get('q')||''})})));
+ router.get('/api/relations/roles',handle(async(s,q,i)=>({roles:s.roles({accountId:i.url.searchParams.get('accountId')})})));
+ router.get('/api/relations/detail',handle(async(s,q,i)=>({rule:s.detail(i.url.searchParams.get('id'))})));
+ router.get('/api/relations/targets',handle(async(s,q,i)=>s.targets({accountId:i.url.searchParams.get('accountId')||'',q:i.url.searchParams.get('q')||'',type:i.url.searchParams.get('type')||'user'})));
+ router.post('/api/relations/save',handle(async(s,q)=>({rule:await s.save(await readBody(q))})));
+ router.post('/api/relations/remove',handle(async(s,q)=>s.remove(await readBody(q))));
+};

@@ -1,0 +1,246 @@
+<UserControl x:Class="WhaleLauncher.Views.BridgePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:WhaleLauncher"
+             Background="Transparent">
+    <UserControl.Resources>
+        <Style x:Key="BridgeField" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Height" Value="36" />
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="BridgeCombo" TargetType="ComboBox" BasedOn="{StaticResource DarkCombo}">
+            <Setter Property="Height" Value="36" />
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="BridgeAction" TargetType="Button" BasedOn="{StaticResource Ghost}">
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Padding" Value="14,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <!-- 账号卡：整张卡是按钮，点一下就把这个号钉给桥接 -->
+        <Style x:Key="AccountPick" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Background" Value="{DynamicResource CardBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="b" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                CornerRadius="12" Padding="16,12" SnapsToDevicePixels="True">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                                <Setter TargetName="b" Property="Background" Value="{DynamicResource Hover}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="b" Property="Opacity" Value="0.85" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                                <Setter TargetName="b" Property="Background" Value="{DynamicResource AccentSoft}" />
+                                <Setter Property="Cursor" Value="Arrow" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding CanPick}" Value="False">
+                                <Setter Property="Cursor" Value="Arrow" />
+                                <Setter TargetName="b" Property="Opacity" Value="0.9" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" MinHeight="180" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 页头 -->
+        <DockPanel Grid.Row="0" LastChildFill="False" Margin="0,0,0,20">
+            <StackPanel DockPanel.Dock="Left" Margin="0,0,20,0" MaxWidth="380">
+                <TextBlock Text="微信连接" Style="{StaticResource H1}" />
+
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="发言范围 · 黑白名单" Style="{StaticResource BridgeAction}" Click="OnChatPolicy" />
+                <Button Content="⟳ 刷新账号" Style="{StaticResource BridgeAction}" Margin="8,0,0,0" Click="OnRefreshAccounts" />
+                <Button Content="⟳ 重启桥接" Style="{StaticResource BridgeAction}" Margin="8,0,0,0" Click="OnRestartBridge" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- 上半：微信设置（固定高度，不再滚动，内容一屏放完） -->
+        <StackPanel Grid.Row="1">
+                <Grid Margin="0,0,0,5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="账号" Style="{StaticResource Label}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="AccountHint" Text="" Style="{StaticResource Small}"
+                                   VerticalAlignment="Center" Margin="10,0,0,0" />
+                    </StackPanel>
+                    <Button x:Name="BtnAutoAccount" Grid.Column="1" Content="不固定（按最近活跃）"
+                            Style="{StaticResource BridgeAction}" Padding="12,0" FontSize="12"
+                            VerticalAlignment="Center" Click="OnUseAutoAccount" />
+                </Grid>
+                <ItemsControl x:Name="Accounts">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource AccountPick}" Margin="0,0,8,6"
+                                    Click="OnPickAccount" ToolTip="{Binding Tip}">
+                                <StackPanel MinWidth="176">
+                                    <TextBlock Text="{Binding Title}" Foreground="{DynamicResource Text}" FontSize="13" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Sub}" Style="{StaticResource Small}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="AccountsEmpty" Text="桥接没连上，读不到账号。先确认微信已登录、桥接在跑。"
+                           Style="{StaticResource Small}" Margin="0,2,0,0" />
+
+                <TextBlock Text="开关" Style="{StaticResource Label}" Margin="0,14,0,8" />
+                <WrapPanel>
+                    <CheckBox x:Name="ChkGuard" Content="双开守卫" Foreground="{DynamicResource Text}" FontSize="12"
+                              VerticalAlignment="Center" Click="OnToggleGuard" Margin="0,0,22,0" />
+                    <CheckBox x:Name="ChkQuote" Content="引用回复" Foreground="{DynamicResource Text}" FontSize="12"
+                              VerticalAlignment="Center" Click="OnToggleQuote" Margin="0,0,22,0" />
+                    <TextBlock Text="发送方式" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <ComboBox x:Name="CmbSend" Style="{StaticResource BridgeCombo}" Width="240" VerticalAlignment="Center"
+                              SelectionChanged="OnSendModeChanged" />
+                </WrapPanel>
+                <TextBlock x:Name="SwitchHint" Style="{StaticResource Small}" Margin="0,6,0,0"
+                           Text="" />
+
+                <TextBlock Text="账号与发送" Style="{StaticResource Label}" Margin="0,14,0,8" />
+                <WrapPanel>
+                    <TextBlock Text="固定用哪个号" Style="{StaticResource Small}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <TextBox x:Name="TxtAccount" Style="{StaticResource BridgeField}" Width="220" VerticalAlignment="Center" LostFocus="OnSaveSendSettings" />
+                    <TextBlock Text="编码" Style="{StaticResource Small}" VerticalAlignment="Center" Margin="16,0,6,0" />
+                    <ComboBox x:Name="CmbCharMode" Style="{StaticResource BridgeCombo}" Width="220" VerticalAlignment="Center"
+                              SelectionChanged="OnCharModeChanged" />
+                    <TextBlock Text="码元间隔" Style="{StaticResource Small}" VerticalAlignment="Center" Margin="16,0,6,0" />
+                    <ui:NumberField x:Name="TxtCharGap" Style="{StaticResource BridgeField}" Width="76" VerticalAlignment="Center" LostFocus="OnSaveSendSettings"
+                                    Minimum="20" Maximum="80" Fallback="40" Label="打字间隔" />
+                    <TextBlock Text="ms" Style="{StaticResource Small}" VerticalAlignment="Center" Margin="4,0,0,0" />
+                </WrapPanel>
+                <WrapPanel Margin="0,8,0,0">
+                    <CheckBox x:Name="ChkUnhide" Content="托盘时自动开窗" FontSize="12" Click="OnSaveSendOpt" />
+                    <CheckBox x:Name="ChkVerify" Content="发送后回读确认" FontSize="12" Margin="18,0,0,0" Click="OnSaveSendOpt" />
+                    <CheckBox x:Name="ChkStrip" Content="跳过 GBK 编不了的字符" FontSize="12" Margin="18,0,0,0" Click="OnSaveSendOpt" />
+                </WrapPanel>
+                <TextBlock x:Name="CharModeHint" Style="{StaticResource Small}" Margin="0,6,0,0"
+                           Text="" />
+
+                <TextBlock Text="权限与窗口" Style="{StaticResource Label}" Margin="0,14,0,8" />
+                <TextBlock x:Name="PermLine" Text="—" Style="{StaticResource Value}" FontSize="12"
+                           TextTrimming="CharacterEllipsis" ToolTipService.ShowDuration="30000" />
+        </StackPanel>
+
+        <!-- 下半：桥接控制台 -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0" Margin="0,14,0,0">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="14,10">
+                    <DockPanel LastChildFill="False">
+                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="桥接控制台" Style="{StaticResource H2}" VerticalAlignment="Center" Margin="0,0,14,0" />
+                            <CheckBox x:Name="ChkFollow" Content="跟随" Foreground="{DynamicResource Muted}" FontSize="11"
+                                      IsChecked="True" VerticalAlignment="Center" Click="OnConsoleOption" />
+                            <CheckBox x:Name="ChkErrors" Content="仅错误" Foreground="{DynamicResource Muted}" FontSize="11"
+                                      VerticalAlignment="Center" Margin="12,0,0,0" Click="OnConsoleOption" />
+                            <TextBox x:Name="TxtSearch" Style="{StaticResource BridgeField}" Width="180" Margin="16,0,0,0"
+                                     Background="{DynamicResource FieldBg}" Foreground="{DynamicResource Text}" BorderBrush="{DynamicResource FieldBorder}"
+                                     VerticalContentAlignment="Center" TextChanged="OnSearchChanged"
+                                     ToolTip="搜索日志" />
+                        </StackPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button x:Name="BtnPause" Content="暂停" Style="{StaticResource TopBtn}" Click="OnPause" />
+                            <Button Content="清屏" Margin="8,0,0,0" Style="{StaticResource TopBtn}" Click="OnClear" />
+                            <Button Content="复制" Margin="8,0,0,0" Style="{StaticResource TopBtn}" Click="OnCopy" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <ListBox x:Name="Console" Background="Transparent" BorderThickness="0"
+                         FontFamily="Cascadia Mono, Consolas, monospace" FontSize="11.5"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         VirtualizingStackPanel.IsVirtualizing="True"
+                         VirtualizingPanel.VirtualizationMode="Recycling"
+                         ScrollViewer.CanContentScroll="True">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border Background="Transparent" Padding="10,1">
+                                            <ContentPresenter />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="58" />
+                                    <ColumnDefinition Width="14" />
+                                    <ColumnDefinition Width="14" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding TimeText}" Foreground="{DynamicResource Dim}" />
+                                <TextBlock Grid.Column="1" Text="{Binding LevelChar}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource Dim}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding LevelChar}" Value="w">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Warn}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding LevelChar}" Value="e">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Bad}" />
+                                                    <Setter Property="FontWeight" Value="Bold" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Grid.Column="2" Text="{Binding Src}" Foreground="{DynamicResource Accent}" Opacity="0.7" />
+                                <TextBlock Grid.Column="3" Text="{Binding Text}" Foreground="{DynamicResource Text}" TextWrapping="Wrap" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- 控制台状态条 -->
+        <DockPanel Grid.Row="3" Margin="0,6,0,0" LastChildFill="False">
+            <TextBlock x:Name="ConsoleStat" DockPanel.Dock="Left" Style="{StaticResource Small}" VerticalAlignment="Center" />
+            <Button x:Name="BtnOpenBridgeLog" DockPanel.Dock="Right" Content="打开日志文件" Style="{StaticResource TopBtn}"
+                    HorizontalAlignment="Right" Click="OnOpenBridgeLog" />
+        </DockPanel>
+    </Grid>
+</UserControl>
