@@ -1,0 +1,11 @@
+{
+  "version": "0.2.2-rc.5",
+  "nodeMinimum": "24.9.0",
+  "composition": "explicit DSH core; no default bundles or persistence",
+  "lockSha256": "B1699F95BB8E2FC8334E1E8C2BCEB22AE224AB90CE6538AB33C683449791AA75",
+  "packageCount": 32,
+  "runtimeBytes": 42345366.0,
+  "licenses": "DSH and Cordis MIT; AJV MIT; transitive license files retained in node_modules",
+  "modelAccess": "caller callback only, no credential persistence",
+  "sessionPersistence": false
+}

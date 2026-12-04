@@ -1,0 +1,115 @@
+<UserControl x:Class="WhaleLauncher.Views.StickerPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" LastChildFill="False" Margin="0,0,0,20">
+            <StackPanel DockPanel.Dock="Left" Margin="0,0,20,0" MaxWidth="380">
+                <TextBlock Text="表情包" Style="{StaticResource H1}" />
+
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="打开总目录" Style="{StaticResource Ghost}" Click="OnOpenFolder" />
+                <Button Content="⟳ 刷新" Style="{StaticResource Ghost}" Margin="8,0,0,0" Click="OnReload" />
+            </StackPanel>
+        </DockPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="14,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="380" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- 第 1 行：开关 / 测试标题，左右对齐 -->
+                <WrapPanel Grid.Row="0" Grid.Column="0">
+                    <CheckBox x:Name="ChkEnabled" Content="启用表情包" VerticalAlignment="Center" Click="OnToggleEnabled" />
+
+                    <TextBlock x:Name="DirHint" Style="{StaticResource Small}" Margin="14,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </WrapPanel>
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="可选：真实消息测试" Style="{StaticResource H2}" Margin="16,0,0,0" />
+
+                <!-- 第 2 行：两边的说明，只讲怎么用，不讲实现原理 -->
+
+
+                <!-- 第 3 行：目录 / 接收会话，两个输入框同一行对齐 -->
+                <WrapPanel Grid.Row="2" Grid.Column="0" Margin="0,8,16,0">
+                    <TextBlock Text="目录" Style="{StaticResource Small}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <TextBox x:Name="TxtDir" Width="260" VerticalAlignment="Center" LostFocus="OnSaveStickerSettings" />
+                </WrapPanel>
+                <WrapPanel Grid.Row="2" Grid.Column="2" Margin="16,8,0,0">
+                    <TextBlock Text="接收会话" Style="{StaticResource Small}" VerticalAlignment="Center" />
+                    <TextBox x:Name="TxtTestChat" Width="160" Margin="8,0,0,0" />
+                    <Button Content="排队测试发送" Style="{StaticResource Primary}" Margin="8,0,0,0" Click="OnTestSend" />
+                </WrapPanel>
+
+                <!-- 第 4 行：表情包频率 / 必发 -->
+                <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,10,16,0">
+                    <WrapPanel>
+                        <TextBlock Text="表情包频率" Style="{StaticResource Small}" VerticalAlignment="Center" />
+                        <Slider x:Name="SldDemand" Width="220" Margin="8,0,0,0" VerticalAlignment="Center"
+                                Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                                ValueChanged="OnDemandChanged" />
+                        <TextBlock x:Name="TxtDemandValue" Width="46" Margin="8,0,0,0" VerticalAlignment="Center"
+                                   Style="{StaticResource Small}" />
+                        <CheckBox x:Name="ChkEnsure" Content="没写标记也补一张（必发）" Margin="10,0,0,0" VerticalAlignment="Center" />
+                        <Button x:Name="BtnSaveDemand" Content="保存频率" Style="{StaticResource Ghost}"
+                                Margin="8,0,0,0" Click="OnSaveDemand" />
+                    </WrapPanel>
+
+                    <WrapPanel Margin="0,10,0,0">
+                        <CheckBox x:Name="ChkCollect" Content="自动收集收到的表情包" Click="OnToggleCollect" VerticalAlignment="Center" />
+                        <Button Content="打开收集文件夹" Style="{StaticResource Ghost}" Margin="10,0,0,0" Click="OnOpenCollected" />
+                    </WrapPanel>
+
+                    <TextBlock x:Name="CollectStatus" Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+
+                <Border Grid.Row="0" Grid.RowSpan="3" Grid.Column="1" Width="1"
+                        Background="{DynamicResource Line}" Margin="0,2" />
+            </Grid>
+        </Border>
+
+        <WrapPanel Grid.Row="2" Margin="0,12,0,0">
+            <StackPanel x:Name="Tabs" Margin="0,0,0,8" Orientation="Horizontal" VerticalAlignment="Center" />
+            <TextBox x:Name="TxtNewCat" Width="110" Margin="14,0,0,8" />
+            <Button Content="＋ 新分类" Style="{StaticResource Ghost}" Margin="8,0,0,8" Click="OnAddCategory" />
+            <Button x:Name="BtnDelCat" Content="删除分类" Style="{StaticResource Ghost}" Margin="8,0,0,8"
+                    Visibility="Collapsed" Click="OnDeleteCategory" />
+            <Button Content="上传图片…" Style="{StaticResource Ghost}" Margin="8,0,0,8" Click="OnUpload" />
+            <Button x:Name="BtnOpenCat" Content="打开本分类文件夹" Style="{StaticResource Ghost}" Margin="8,0,0,8"
+                    Click="OnOpenCategoryFolder" />
+            <TextBlock x:Name="QueueInfo" Style="{StaticResource Small}" Margin="14,0,0,8" VerticalAlignment="Center" />
+        </WrapPanel>
+
+        <Border Grid.Row="3" Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Grid>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="12,10">
+                    <WrapPanel x:Name="GridHost" />
+                </ScrollViewer>
+                <TextBlock x:Name="EmptyHint" Style="{StaticResource Small}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           TextWrapping="Wrap" TextAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <DockPanel Grid.Row="4" Margin="0,10,0,0">
+            <TextBlock x:Name="StatusText" DockPanel.Dock="Top" Style="{StaticResource Small}" TextWrapping="Wrap" />
+            <StackPanel x:Name="JobsHost" Margin="0,8,0,0" />
+        </DockPanel>
+    </Grid>
+</UserControl>
